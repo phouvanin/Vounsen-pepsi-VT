@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="lo">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ໂປຣວູ້ນເສັ້ນແຫ້ງ ແຖມ Pepsi — Dashboard ຍອດຂາຍ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Lao:wght@400;500;600;700;800&family=Noto+Serif+Lao:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #0f1410;
+    --panel: #161d17;
+    --panel-2: #1c241d;
+    --line: #2a342b;
+    --noodle: #e8b23d;   /* broth / noodle gold */
+    --noodle-dim: #6b5324;
+    --pepsi-blue: #1560bd;
+    --pepsi-red: #d0102a;
+    --ink: #f2f0e6;
+    --ink-dim: #9aa79a;
+    --good: #5ec98a;
+    --bad: #e0555a;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:
+      radial-gradient(circle at 12% 8%, rgba(232,178,61,0.09), transparent 40%),
+      radial-gradient(circle at 90% 85%, rgba(21,96,189,0.12), transparent 45%),
+      var(--bg);
+    color:var(--ink);
+    font-family:'Noto Sans Lao','Noto Sans',sans-serif;
+    padding:32px 20px 60px;
+  }
+  .wrap{max-width:1180px;margin:0 auto;}
+
+  /* header */
+  header{
+    display:flex; justify-content:space-between; align-items:flex-end; gap:24px;
+    flex-wrap:wrap;
+    border-bottom:1px solid var(--line);
+    padding-bottom:22px; margin-bottom:28px;
+  }
+  .eyebrow{
+    font-size:12px; letter-spacing:.14em; text-transform:uppercase;
+    color:var(--noodle); font-weight:600; margin-bottom:8px;
+  }
+  h1{
+    font-family:'Noto Serif Lao', serif;
+    font-size:32px; margin:0; font-weight:700; line-height:1.25;
+  }
+  .sub{color:var(--ink-dim); font-size:14px; margin-top:6px;}
+  .branch-tag{
+    display:flex; align-items:center; gap:10px;
+    background:var(--panel); border:1px solid var(--line);
+    padding:10px 16px; border-radius:10px; font-size:13px; color:var(--ink-dim);
+  }
+  .branch-tag b{color:var(--ink); font-weight:600;}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--good);box-shadow:0 0 8px var(--good);}
+
+  /* kpi row */
+  .kpis{
+    display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-bottom:28px;
+  }
+  .kpi{
+    background:var(--panel); border:1px solid var(--line); border-radius:14px;
+    padding:20px; position:relative; overflow:hidden;
+  }
+  .kpi::before{
+    content:""; position:absolute; top:0; left:0; width:4px; height:100%;
+    background:var(--accent,var(--noodle));
+  }
+  .kpi .label{font-size:12px; color:var(--ink-dim); letter-spacing:.04em; margin-bottom:10px;}
+  .kpi .value{font-size:30px; font-weight:800; font-family:'Noto Serif Lao',serif; line-height:1;}
+  .kpi .value small{font-size:14px; font-weight:500; color:var(--ink-dim); margin-left:4px;}
+  .kpi .delta{font-size:12px; margin-top:8px; font-weight:600;}
+  .delta.bad{color:var(--bad);}
+  .delta.good{color:var(--good);}
+
+  /* main grid */
+  .grid{display:grid; grid-template-columns:1.55fr 1fr; gap:16px; margin-bottom:16px;}
+  @media(max-width:860px){ .grid{grid-template-columns:1fr;} .kpis{grid-template-columns:repeat(2,1fr);} }
+
+  .panel{
+    background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:22px;
+  }
+  .panel h2{
+    font-size:14px; margin:0 0 4px; font-weight:700; letter-spacing:.02em;
+  }
+  .panel .hint{font-size:12px; color:var(--ink-dim); margin-bottom:18px;}
+
+  /* bar chart */
+  .chart{display:flex; align-items:flex-end; gap:10px; height:210px; padding:0 4px;}
+  .bar-col{flex:1; display:flex; flex-direction:column; align-items:center; height:100%; justify-content:flex-end;}
+  .bar-track{width:100%; height:170px; position:relative; display:flex; align-items:flex-end; justify-content:center;}
+  .target-line{position:absolute; left:-4px; right:-4px; border-top:2px dashed rgba(232,178,61,.55); z-index:2;}
+  .bar{
+    width:60%; background:linear-gradient(180deg, var(--pepsi-blue), #0d3d78);
+    border-radius:4px 4px 0 0; position:relative; min-height:2px;
+    transition:height .3s ease;
+  }
+  .bar.zero{background:var(--panel-2); border:1px dashed var(--line); min-height:4px;}
+  .bar-val{position:absolute; top:-20px; font-size:11px; color:var(--ink-dim); font-weight:600; white-space:nowrap;}
+  .bar-day{margin-top:10px; font-size:11px; color:var(--ink-dim); font-weight:600;}
+  .bar-day.active{color:var(--noodle);}
+
+  .legend{display:flex; gap:18px; margin-top:16px; font-size:12px; color:var(--ink-dim); flex-wrap:wrap;}
+  .legend span{display:inline-flex; align-items:center; gap:6px;}
+  .sw{width:12px; height:12px; border-radius:3px; display:inline-block;}
+
+  /* gauge / achievement */
+  .gauge-wrap{display:flex; flex-direction:column; align-items:center; padding-top:6px;}
+  .gauge-num{font-size:44px; font-weight:800; font-family:'Noto Serif Lao',serif; color:var(--bad);}
+  .gauge-num small{font-size:16px; color:var(--ink-dim); font-weight:500;}
+  .gauge-bar{width:100%; height:10px; background:var(--panel-2); border-radius:6px; overflow:hidden; margin:16px 0 6px; border:1px solid var(--line);}
+  .gauge-fill{height:100%; background:linear-gradient(90deg,var(--pepsi-red),var(--noodle)); border-radius:6px;}
+  .gauge-caption{font-size:12px; color:var(--ink-dim); text-align:center; line-height:1.6;}
+
+  /* table */
+  table{width:100%; border-collapse:collapse; font-size:13px; margin-top:6px;}
+  th{
+    text-align:left; color:var(--ink-dim); font-weight:600; font-size:11px;
+    letter-spacing:.05em; text-transform:uppercase; padding:8px 10px;
+    border-bottom:1px solid var(--line);
+  }
+  td{padding:10px; border-bottom:1px solid rgba(255,255,255,.04); }
+  tr:hover td{background:rgba(255,255,255,.02);}
+  .pill{
+    display:inline-block; padding:2px 10px; border-radius:20px; font-size:11px; font-weight:700;
+  }
+  .pill.sold{background:rgba(94,201,138,.15); color:var(--good);}
+  .pill.none{background:rgba(224,85,90,.12); color:var(--bad);}
+  td.num{font-variant-numeric:tabular-nums; text-align:right;}
+
+  footer{
+    margin-top:26px; padding-top:16px; border-top:1px solid var(--line);
+    font-size:11.5px; color:var(--ink-dim); display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;
+  }
+
+  .callout{
+    display:flex; gap:12px; align-items:flex-start;
+    background:rgba(208,16,42,.08); border:1px solid rgba(208,16,42,.3);
+    border-radius:12px; padding:16px 18px; margin-bottom:16px;
+  }
+  .callout .ic{
+    width:30px;height:30px;border-radius:50%;background:var(--pepsi-red);
+    display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;flex-shrink:0;
+  }
+  .callout p{margin:0; font-size:13.5px; color:var(--ink); line-height:1.6;}
+  .callout b{color:var(--noodle);}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div>
+      <div class="eyebrow">Dashboard ຕິດຕາມໂປຣໂມຊັນ</div>
+      <h1>ວູ້ນເສັ້ນແຫ້ງ (ຖ້ວຍໃຫຍ່) ແຖມ Pepsi</h1>
+      <div class="sub">ຂໍ້ມູນຍອດຂາຍ ວັນທີ 1 – 10 ກໍລະກົດ 2026 · ເປົ້າ 15 ຊຸດ / ວັນ</div>
+    </div>
+    <div class="branch-tag"><span class="dot"></span> ສາຂາ: <b>ຮ້ານອາຫານ a.m — ວຽງຈັນ</b></div>
+  </header>
+
+  <div class="callout">
+    <div class="ic">!</div>
+    <p>ໃນຊ່ວງ 10 ວັນ ຂາຍໄດ້ພຽງ <b>1 ຊຸດ</b> (ວັນທີ 5 ກໍລະກົດ) ຈາກເປົ້າ <b>150 ຊຸດ</b> — ຄິດເປັນ <b>0.7%</b> ຂອງເປົ້າໝາຍ. ມີ 9 ໃນ 10 ວັນ ທີ່ບໍ່ມີຍອດຂາຍເລີຍ.</p>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi" style="--accent:var(--noodle)">
+      <div class="label">ຍອດຂາຍລວມ (ຊຸດ)</div>
+      <div class="value">1 <small>/ 150 ເປົ້າ</small></div>
+      <div class="delta bad">▼ ຂາດ 149 ຊຸດ</div>
+    </div>
+    <div class="kpi" style="--accent:var(--pepsi-blue)">
+      <div class="label">ລາຍຮັບລວມ</div>
+      <div class="value">55,000 <small>ກີບ</small></div>
+      <div class="delta">ລາຄາ/ຊຸດ: 55,000 ກີບ</div>
+    </div>
+    <div class="kpi" style="--accent:var(--pepsi-red)">
+      <div class="label">ອັດຕາບັນລຸເປົ້າ</div>
+      <div class="value">0.7<small>%</small></div>
+      <div class="delta bad">ຫ່າງຈາກ 100% ຫຼາຍ</div>
+    </div>
+    <div class="kpi" style="--accent:var(--good)">
+      <div class="label">ວັນທີ່ມີຍອດຂາຍ</div>
+      <div class="value">1 <small>/ 10 ວັນ</small></div>
+      <div class="delta bad">9 ວັນ ບໍ່ມີຍອດ</div>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="panel">
+      <h2>ຍອດຂາຍລາຍວັນ ທຽບກັບເປົ້າ 15 ຊຸດ/ວັນ</h2>
+      <div class="hint">ເສັ້ນປະສີເຫຼືອງ = ເປົ້າໝາຍ 15 ຊຸດ · ແທ່ງສີຟ້າ = ຍອດຂາຍຈິງ</div>
+      <div class="chart" id="chart"></div>
+      <div class="legend">
+        <span><span class="sw" style="background:linear-gradient(180deg,var(--pepsi-blue),#0d3d78)"></span> ຍອດຂາຍຈິງ</span>
+        <span><span class="sw" style="background:transparent;border-top:2px dashed var(--noodle);width:14px;height:0;"></span> ເປົ້າ 15 ຊຸດ/ວັນ</span>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>ອັດຕາການບັນລຸເປົ້າໝາຍ ຕະຫຼອດ 10 ວັນ</h2>
+      <div class="hint">ຮວມຍອດຂາຍ 10 ວັນ ທຽບກັບເປົ້າ 150 ຊຸດ</div>
+      <div class="gauge-wrap">
+        <div class="gauge-num">0.7<small>%</small></div>
+        <div class="gauge-bar"><div class="gauge-fill" style="width:0.7%"></div></div>
+        <div class="gauge-caption">1 ຊຸດ ຂາຍໄດ້ ຈາກ 150 ຊຸດເປົ້າໝາຍ<br>(15 ຊຸດ/ວັນ × 10 ວັນ)</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>ລາຍລະອຽດແຕ່ລະວັນ</h2>
+    <div class="hint">ຊື່ຊຸດສິນຄ້າ: ວູ້ນເສັ້ນແຫ້ງ(ຖ້ວຍໃຫຍ່)+ແປບຊີ່</div>
+    <table>
+      <thead>
+        <tr><th>ວັນທີ</th><th>ສະຖານະ</th><th class="num">ຈຳນວນຊຸດ</th><th class="num">ຂາຍຕໍ່ຫົວໜ່ວຍ</th><th class="num">ລວມຂາຍ (ກີບ)</th><th class="num">ຫ່າງຈາກເປົ້າ (15)</th></tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+
+  <footer>
+    <span>ແຫຼ່ງຂໍ້ມູນ: ໄຟລ໌ອັບໂຫຼດຂອງຜູ້ໃຊ້ (Sheet1) · ສ້າງເມື່ອ 14 ກໍລະກົດ 2026</span>
+    <span>ສາຂາ 1 ແຫ່ງ · 10 ວັນ · ຜະລິດຕະພັນ 1 ຊຸດ</span>
+  </footer>
+
+</div>
+
+<script>
+const data = [
+  {day:1, qty:0, unit:0, total:0},
+  {day:2, qty:0, unit:0, total:0},
+  {day:3, qty:0, unit:0, total:0},
+  {day:4, qty:0, unit:0, total:0},
+  {day:5, qty:1, unit:55000, total:55000},
+  {day:6, qty:0, unit:0, total:0},
+  {day:7, qty:0, unit:0, total:0},
+  {day:8, qty:0, unit:0, total:0},
+  {day:9, qty:0, unit:0, total:0},
+  {day:10, qty:0, unit:0, total:0},
+];
+const TARGET = 15;
+const chart = document.getElementById('chart');
+const maxVal = TARGET; // scale chart to target so shortfall is visible
+data.forEach(d => {
+  const col = document.createElement('div');
+  col.className = 'bar-col';
+  const pct = Math.max((d.qty / maxVal) * 100, 0);
+  const targetPct = (TARGET / maxVal) * 100;
+  col.innerHTML = `
+    <div class="bar-track">
+      <div class="target-line" style="bottom:${targetPct}%"></div>
+      <div class="bar ${d.qty===0?'zero':''}" style="height:${pct}%">
+        <div class="bar-val">${d.qty}</div>
+      </div>
+    </div>
+    <div class="bar-day ${d.qty>0?'active':''}">${d.day}/7</div>
+  `;
+  chart.appendChild(col);
+});
+
+const tbody = document.getElementById('tbody');
+data.forEach(d => {
+  const tr = document.createElement('tr');
+  const gap = TARGET - d.qty;
+  tr.innerHTML = `
+    <td>${d.day} ກໍລະກົດ 2026</td>
+    <td>${d.qty>0 ? '<span class="pill sold">ຂາຍໄດ້</span>' : '<span class="pill none">ບໍ່ມີຍອດ</span>'}</td>
+    <td class="num">${d.qty}</td>
+    <td class="num">${d.unit.toLocaleString()}</td>
+    <td class="num">${d.total.toLocaleString()}</td>
+    <td class="num" style="color:${gap>0?'var(--bad)':'var(--good)'}">${gap>0?'-'+gap:'✓'}</td>
+  `;
+  tbody.appendChild(tr);
+});
+</script>
+</body>
+</html>
